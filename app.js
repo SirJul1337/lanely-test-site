@@ -6,6 +6,7 @@ const kroner = (ore) => new Intl.NumberFormat("en-DK", { style: "currency", curr
 function show() {
   const values = ["bill", "tip", "people"].map((id) => field(id).valueAsNumber);
   try {
+    if (!field("form").checkValidity()) throw new Error("Check the amounts");
     const shares = split(...values), most = shares[0], least = shares.at(-1);
     field("result").textContent = most === least ? `Each person pays ${kroner(most)}` : `Each person pays ${kroner(least)} or ${kroner(most)}`;
     field("copy").disabled = false;
@@ -13,8 +14,9 @@ function show() {
   resetCopy();
 }
 
-let timer;
+let timer, version = 0;
 function resetCopy() {
+  version++;
   clearTimeout(timer);
   field("copy").textContent = "Copy";
   field("copy-status").textContent = "";
@@ -22,12 +24,16 @@ function resetCopy() {
 
 async function copy() {
   if (field("copy").disabled) return;
+  const mine = ++version;
   try {
     await navigator.clipboard.writeText(field("result").textContent);
-  } catch { field("copy-status").textContent = "Could not copy"; return; }
+  } catch { if (mine === version) field("copy-status").textContent = "Could not copy"; return; }
+  if (mine !== version) return; // the amounts changed while copying
   clearTimeout(timer);
   field("copy").textContent = "Copied";
-  field("copy-status").textContent = "Copied to clipboard";
+  field("copy-status").textContent = "";
+  // Clear first so a repeated copy is announced again.
+  setTimeout(() => { if (mine === version) field("copy-status").textContent = "Copied to clipboard"; }, 50);
   timer = setTimeout(resetCopy, 2000);
 }
 field("copy").addEventListener("click", copy);
