@@ -3,7 +3,12 @@ import { split } from "./split.js";
 const field = (id) => document.getElementById(id);
 const kroner = (ore) => new Intl.NumberFormat("en-DK", { style: "currency", currency: "DKK" }).format(ore / 100);
 
+function markTip() {
+  document.querySelectorAll("[data-tip]").forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.tip) === field("tip").valueAsNumber)));
+}
+
 function show() {
+  markTip();
   const values = ["bill", "tip", "people"].map((id) => field(id).valueAsNumber);
   try {
     if (!field("form").checkValidity()) throw new Error("Check the amounts");
@@ -38,5 +43,9 @@ async function copy() {
 }
 field("copy").addEventListener("click", copy);
 field("form").addEventListener("input", show);
+document.querySelector(".tips").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-tip]");
+  if (button) { field("tip").value = button.dataset.tip; show(); }
+});
 field("form").addEventListener("submit", (event) => event.preventDefault());
 show();

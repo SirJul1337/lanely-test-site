@@ -12,6 +12,12 @@
     <form id="form">
       <label>Bill in kroner <input id="bill" type="number" min="0" step="0.01" value="640" required></label>
       <label>Tip in percent <input id="tip" type="number" min="0" max="100" value="10" required></label>
+      <div class="tips" role="group" aria-label="Usual tips">
+        <button type="button" data-tip="0">0%</button>
+        <button type="button" data-tip="5">5%</button>
+        <button type="button" data-tip="10">10%</button>
+        <button type="button" data-tip="15">15%</button>
+      </div>
       <label>People <input id="people" type="number" min="1" step="1" value="4" required></label>
     </form>
     <p id="result" aria-live="polite"></p>
